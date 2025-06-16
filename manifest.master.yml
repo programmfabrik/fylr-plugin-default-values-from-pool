@@ -2,6 +2,7 @@ plugin:
   name: default-values-from-pool
   version: 1.0
   l10n: l10n/default-values-from-pool.csv
+  url: https://github.com/programmfabrik/fylr-plugin-default-values-from-pool
   displayname:
     de-DE: Standardwerte im Pool festlegen
     en-US: Set defaultvalues in pool
