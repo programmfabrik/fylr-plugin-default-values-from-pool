@@ -19,6 +19,10 @@ base_config:
   - name: DefaultValuesFromPool
     group: defaultvaluesfrompool
     parameters:
+      enable_debug:
+        type: bool
+        default: false
+        position: 0    
       default_value_field_definitor:
         type: text
         plugin_type: default-value-field-definitor

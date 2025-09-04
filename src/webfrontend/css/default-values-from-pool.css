@@ -1,3 +1,16 @@
+/* config datatable */
+.default_value_field_definitor .cui-data-table-column-field-name-objecttype {
+  min-width: 300px !important;
+}
+
+.default_value_field_definitor .cui-data-table-column-field-name-label {
+  min-width: 160px !important;
+}
+
+.default_value_field_definitor .cui-data-table-column-field-name-fieldname {
+  min-width: 300px !important;
+}
+
 .cui-vertical-layout.fylr-plugin-default-values-from-pool {
 }
 

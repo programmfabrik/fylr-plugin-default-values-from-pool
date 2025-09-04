@@ -36,6 +36,7 @@ class DefaultValueFieldDefinitorBaseConfig extends BaseConfigPlugin
     field =
       type: CUI.Form
       name: "default_value_field_definitor"
+      class: "default_value_field_definitor"
       fields: [
         type: CUI.DataTable
         rowMove: true
@@ -63,11 +64,6 @@ class DefaultValueFieldDefinitorBaseConfig extends BaseConfigPlugin
           text: $$("defaultvaluefielddefinitor.data_table.fieldtype.label")
           name: "fieldtype"
           options: fieldTypeOptions
-        ,
-          form:
-            label: $$("defaultvaluefielddefinitor.data_table.fieldname_datamodel")
-          type: CUI.Input
-          name: "fieldname_datamodel"
         ,
           form:
             label: $$("defaultvaluefielddefinitor.data_table.dantevoc")

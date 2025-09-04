@@ -30,3 +30,6 @@ defaultvaluefielddefinitor.data_table.dantemode.popover,Popover,Popover
 defaultvaluefielddefinitor.data_table.dantemode.treeview,Popover mit Baumansicht,Popover with Treeview
 
 fylr-plugin-default-values-from-pool.options.empty_save,Die Optionen werden erst nach dem Speichern sichtbar,The options only become visible after saving
+
+server.config.parameter.system.DefaultValuesFromPool.enable_debug.label,Pfade für Feldnamen in die Browserconsole loggen (beim Öffnen der Poolkonfuguration),Log paths for field names to browser console (while opening pool-configuration)
+server.config.parameter.system.DefaultValuesFromPool.enable_debug.checkbox,Ja - gern,Yes - please
