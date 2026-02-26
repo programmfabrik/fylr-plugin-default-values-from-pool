@@ -1,4 +1,4 @@
-class ez5.ShowPoolDefaultValuesInMask extends CustomMaskSplitter
+class ShowPoolDefaultValuesInMask extends CustomMaskSplitter
 
   _getAllowedFieldTypes: ->
     allowedTypes = [
@@ -71,6 +71,16 @@ class ez5.ShowPoolDefaultValuesInMask extends CustomMaskSplitter
     fieldsRendererPlain = @__customFieldsRenderer.fields[0]
     fields = fieldsRendererPlain.getFields() or []
 
+    # get hinttext for mouseover-hint-buttons
+    if fields
+      field = fields[0]    
+      hintkey = field.FieldSchema._user_hint_loca_key()
+      hint = ''
+      if(hintkey)
+        hint = ez5.loca.get_user_key_localized("CURRENT", hintkey)
+        if hint
+          hint = hint.trim()
+
     #####################################################################################
     # EDITOR-Mode
     #####################################################################################
@@ -100,8 +110,7 @@ class ez5.ShowPoolDefaultValuesInMask extends CustomMaskSplitter
         if testForInput
           testForInput.placeholder = $$('fylr-plugin-default-values-from-pool-default-value.splitter.placeholder')
 
-        # wenn Feld einen Wert hat, dann Button anzeigen, ansonsten verstecken
-        # wenn Feld einen Wert hat, dann Standardwert nicht anzeigen
+        # wenn Feld einen Wert hat, dann Button anzeigen und dann Standardwert nicht anzeigen, ansonsten verstecken
         buttonClassHidden = ''
         labelClassHidden = 'show'
 
@@ -188,10 +197,10 @@ class ez5.ShowPoolDefaultValuesInMask extends CustomMaskSplitter
 
         # create layout for splitter
         verticalLayout = new CUI.VerticalLayout
-          class: "fylr-plugin-default-values-from-pool editormode"
+          class: "fylr-plugin-default-values-from-pool editormode ez5-field-block"
           maximize: true
           top:
-            class: 'fylr-plugin-default-values-from-pool-header'
+            class: 'fylr-plugin-default-values-from-pool-header ez5-field-block-header'
             content: copiedFieldnameBlock
           center:
             content: defaultLabelElement
@@ -206,6 +215,19 @@ class ez5.ShowPoolDefaultValuesInMask extends CustomMaskSplitter
                 right:
                   content: xButton
 
+        # add onClick-Handler for info-button to show hint from field
+        # see https://github.com/programmfabrik/easydb-webfrontend/blob/3a764fd0d4615265a7280f9f848da869ecbe64e7/src/shared/Fields/Field.coffee#L260
+        infoButton = copiedFieldnameBlock?.querySelector('.cui-button.ez5-field-label-info')
+        if infoButton
+          if hint
+            CUI.Events.listen
+              type: ["click"]
+              node: infoButton
+              call: (ev, info) =>
+                pop = new ez5.HintPopover
+                  element: infoButton
+                  content: new CUI.Label(text: hint, multiline: true, markdown: true)
+                pop.show()
 
         ####################################################################
         # listen for changes in customdatafields
@@ -285,7 +307,7 @@ class ez5.ShowPoolDefaultValuesInMask extends CustomMaskSplitter
               CUI.dom.addClass(defaultLabelElement, 'show')
 
 
-        div = CUI.dom.element("div", class: "fylr-plugin-default-values-from-pool" )
+        div = CUI.dom.element("div", class: "fylr-plugin-default-values-from-pool fields-renderer-plain fields-renderer-plain--multi-column" )
         return CUI.dom.append(div, verticalLayout)
         
 
@@ -296,7 +318,10 @@ class ez5.ShowPoolDefaultValuesInMask extends CustomMaskSplitter
     if opts.mode == "detail" || isInSummary == true
       if fields
         field = fields[0]
-
+      
+        ez5FieldId = field?.ColumnSchema?.column_id
+        ez5FieldName = field?.FieldSchema?._full_name
+        
         if !field
           return
 
@@ -336,26 +361,76 @@ class ez5.ShowPoolDefaultValuesInMask extends CustomMaskSplitter
               fieldValue = defaultValueFromPool
             isDefaultValue = true
 
-        cuiLabelLabel = fieldValue
+        newValueLabel = fieldValue
         if isDefaultValue
-          cuiLabelLabel = cuiLabelLabel + ' (' + $$('fylr-plugin-default-values-from-pool-default-value.splitter.hint') + ')'
+          newValueLabel = newValueLabel + ' (' + $$('fylr-plugin-default-values-from-pool-default-value.splitter.hint') + ')'
 
-        unless typeof cuiLabelLabel is 'string'
-            cuiLabelLabel = '(' + $$('fylr-plugin-default-values-from-pool-default-value.splitter.hint') + ')'
+        unless typeof newValueLabel is 'string'
+            newValueLabel = '(' + $$('fylr-plugin-default-values-from-pool-default-value.splitter.hint') + ')'
             
-        verticalLayout = new CUI.VerticalLayout
-          class: "fylr-plugin-default-values-from-pool detailmode"
-          maximize: true
-          top:
-            class: 'fylr-plugin-default-values-from-pool-header'
-            content: fieldLabel
-          center:
-            content: new CUI.Label
-                       text: cuiLabelLabel
-                       class: 'fylr-plugin-default-values-from-pool-default-value'
+        innerFieldsCollection = @renderInnerFields(opts)
 
-        div = CUI.dom.element("div", class: "fylr-plugin-default-values-from-pool" )
-        return CUI.dom.append(div, verticalLayout)
+        # this is the new html to return (if there is no value)
+        newInnerFieldHTML = 
+        """
+        <div class="ez5-field-block ez5-field ez5-text-column ez5-field--output-mode" ez5-field-name="defaultvalues.lieblingsessen" ez5-field-id=\"""" + ez5FieldId + """\" ui="field.block:detail:""" + ez5FieldName + """">
+            <div class="ez5-field-block-header">
+              <div class="ez5-field-block-title">
+                  <div class="cui-label ez5-field-label cui-label-multiline" ui="field.label:detail:""" + ez5FieldName + """">
+                    <div class="cui-label-content"><span>""" + fieldLabel + """</span></div>
+                  </div>
+                  <div class="cui-button ez5-field-label-info cui-button-button cui-button-appearance-flat" tabindex="0" role="button" data-cui-listeners="">
+                    <div class="cui-button-visual">
+                        <div class="cui-button-left">
+                          <svg class="cui-icon-svg svg-info-circle ">
+                              <use xlink:href="#svg-info-circle"></use>
+                          </svg>
+                        </div>
+                    </div>
+                  </div>
+              </div>
+              <div class="ez5-field-block-header-right"></div>
+            </div>
+            <div class="ez5-field-block-content">
+              <div class="cui-multiline-label cui-label-multiline cui-label ez5-field-value" ui="field.content:detail:""" + ez5FieldName + """">
+                  <div class="cui-label-content"><span>""" + newValueLabel + """</span></div>
+              </div>
+            </div>
+        </div>
+        """
+
+        # if field has value, it has html in detail --> adjust this
+        if innerFields.length > 0 && Array.from(innerFields)[0]?.childNodes.length > 0
+          # Find the existing field content and update it with newValueLabel
+          existingFieldContent = innerFields[0].querySelector('.ez5-field-block-content .cui-label-content')
+          if existingFieldContent
+            existingFieldContent.innerHTML = '<span>' + newValueLabel + '</span>'
+          return innerFields
+        
+        # if innerFields is empty, return generated html
+        else
+            innerFieldsCollection = CUI.dom.element("div", class: "fylr-plugin-default-values-from-pool detailmode fields-renderer-plain fields-renderer-plain--multi-column")
+            innerFieldsCollection.innerHTML = newInnerFieldHTML        
+
+            # add onClick-Handler for info-button to show hint from field
+            # see https://github.com/programmfabrik/easydb-webfrontend/blob/3a764fd0d4615265a7280f9f848da869ecbe64e7/src/shared/Fields/Field.coffee#L260
+            infoButton = innerFieldsCollection.querySelector('.cui-button.ez5-field-label-info')
+            if hint
+              if infoButton
+                CUI.Events.listen
+                  type: ["click"]
+                  node: infoButton
+                  call: (ev, info) =>
+                    pop = new ez5.HintPopover
+                      element: infoButton
+                      content: new CUI.Label(text: hint, multiline: true, markdown: true)
+                    pop.show()
+            else 
+              # if there is no hint, hide info button
+              if infoButton
+                infoButton.style.display = 'none'
+
+            return CUI.dom.append(innerFieldsCollection, '')        
     return
 
   getOptions: ->
@@ -403,4 +478,4 @@ class ez5.ShowPoolDefaultValuesInMask extends CustomMaskSplitter
     return true
 
 CUI.ready =>
-  MaskSplitter.plugins.registerPlugin(ez5.ShowPoolDefaultValuesInMask)
+  MaskSplitter.plugins.registerPlugin(ShowPoolDefaultValuesInMask)
