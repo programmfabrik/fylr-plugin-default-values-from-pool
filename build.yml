@@ -1,0 +1,13 @@
+server:
+  install:
+    - l10n/default-values-from-pool.csv
+webfrontend:
+  coffee1:
+  - webfrontend/field-definitor-base-config.coffee
+  - webfrontend/mask-splitter-default-values.coffee
+  - webfrontend/pool-manager-default-values.coffee
+  install:
+  - webfrontend/default-values-from-pool.css
+build:
+  zip_aliases:
+  - DefaultValuesFromPool.zip
