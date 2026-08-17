@@ -1,8 +1,6 @@
 class DefaultValueFieldDefinitorBaseConfig extends BaseConfigPlugin
   getFieldDefFromParm: (baseConfig, pname, def, parent_def) ->
 
-    console.log "@", @
-
     if def.plugin_type != "default-value-field-definitor"
       return
 
