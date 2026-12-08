@@ -438,7 +438,9 @@ class ShowPoolDefaultValuesInMask extends CustomMaskSplitter
     baseConfig = ez5.session.getBaseConfig("plugin", "default-values-from-pool")
     config = baseConfig['DefaultValuesFromPool']['default_value_field_definitor'] || baseConfig['DefaultValuesFromPool']
     if config
-      config = JSON.parse config
+      # unset, the definitor falls back to the whole section, already an object
+      if typeof config is 'string'
+        config = JSON.parse config
       @config = config
 
     fieldOptions = []
