@@ -71,6 +71,10 @@ class ShowPoolDefaultValuesInMask extends CustomMaskSplitter
     fieldsRendererPlain = @__customFieldsRenderer.fields[0]
     fields = fieldsRendererPlain.getFields() or []
 
+    # no field dragged into the splitter, nothing to show
+    if not fields[0]?.FieldSchema
+      return
+
     # get hinttext for mouseover-hint-buttons
     if fields
       field = fields[0]    
@@ -330,16 +334,9 @@ class ShowPoolDefaultValuesInMask extends CustomMaskSplitter
         if ! fieldType in that._getAllowedFieldTypes()
           return
 
-        fieldLabelL10n = field.ColumnSchema.name_localized
-        # get frontendLanguage
+        # falls back to the column name when the field has no display name
+        fieldLabel = field.nameLocalized()
         frontendLanguage = ez5.loca.getLanguage()
-        # get label in frontendLanguage
-        if fieldLabelL10n[frontendLanguage]
-          fieldLabel = fieldLabelL10n[frontendLanguage]
-        else
-          fieldLabel = Object.keys(fieldLabelL10n)[0]
-          firstKey = Object.keys(fieldLabelL10n)[0]
-          fieldLabel = fieldLabelL10n[firstKey]
 
         fieldValue = opts.data[field.ColumnSchema.name]
 
