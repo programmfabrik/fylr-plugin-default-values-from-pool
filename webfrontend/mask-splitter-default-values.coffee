@@ -38,7 +38,9 @@ class ShowPoolDefaultValuesInMask extends CustomMaskSplitter
           poolID = opts?.top_level_data[objecttype]?._pool?.pool?._id
 
     # Gruppeneditor / Expertensuche / nested summary / keine poolID --> den Splitter nicht nutzen
-    if (opts.bulk && opts.mode == "editor-bulk") || opts.mode == "expert" || isInSummary || !poolID
+    # no pool field chosen in the splitter (saved without plugin config) --> same
+    noPoolField = typeof @getDataOptions().defaultInfoLinkFromPool isnt 'string'
+    if (opts.bulk && opts.mode == "editor-bulk") || opts.mode == "expert" || isInSummary || !poolID || noPoolField
       div = CUI.dom.element("div", class: "fylr-plugin-default-values-from-pool" )
       return CUI.dom.append(div, @renderInnerFields(opts))
 
